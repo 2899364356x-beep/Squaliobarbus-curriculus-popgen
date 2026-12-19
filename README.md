@@ -77,4 +77,4 @@ Software versions recorded from the original analysis environments are listed in
 
 ## Citation and License
 
-Citation information will be updated after publication. No open-source license has been assigned yet; the authors should add an appropriate license before public release.
+Citation information will be updated after publication. Released under the MIT License; see `LICENSE`.
