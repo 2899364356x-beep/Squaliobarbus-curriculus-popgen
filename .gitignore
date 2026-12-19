@@ -1,0 +1,41 @@
+# Raw data and large intermediates
+*.fq
+*.fq.gz
+*.fastq
+*.fastq.gz
+*.bam
+*.bam.bai
+*.vcf
+*.vcf.gz
+*.vcf.gz.tbi
+*.bcf
+*.bed
+*.bim
+*.fam
+*.key
+*.raw
+*.npy
+*.npz
+*.rds
+*.RData
+*.sqlite
+*.db
+
+# Local outputs
+outputs/
+results/
+figures/
+logs/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+
+# Secrets
+.env
+*.pem
+*.key
+*.password
+*_ftp_pass
+*credential*

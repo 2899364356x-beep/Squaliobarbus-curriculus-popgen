@@ -1,0 +1,129 @@
+================================================================================
+赤眼鳟四大流域群体基因组分析 —— 软件 / 环境安装清单（2026-10-26 更新版）
+================================================================================
+说明：
+1. 你已有 4 个环境（gatk4_env / ldprune_env / r_env / admixture_env），已完成的
+   01–09 及 PCA/Admixture 用的软件【不用重装】。
+2. 新增软件分三类：①conda 一键装（新建 popgen_env，不污染旧环境）；
+   ②在 r_env 里装 R 包；③少数必须源码编译/官网下载（BayPass/PSMC/fsc/XP-CLR/
+   BayeScan/NeEstimator），00_install.sh 已写成自动脚本。
+3. 集群需联网（conda/pip/git）。如节点不能联网，先在登录节点装，再分发或下载包。
+4. 装完后跑：bash 00_install.sh check   逐项核对。
+本版更新：步骤16 注释改用 Figshare 原生 GFF（不再依赖 NCBI GFF、不做 miniprot）；
+          新增 eggNOG-mapper（候选蛋白 GO/KEGG 映射，富集用，可选）。
+================================================================================
+
+【一】已具备，无需安装（请勿改动）
+--------------------------------------------------------------------------------
+gatk4_env  : GATK 4.6.2、bcftools 1.24、samtools、vcftools、java（01–08用）
+ldprune_env: plink2 v2.0.0（09 LD、PCA）
+admixture_env: ADMIXTURE 1.3.0（结构分析，已完成）
+r_env      : R 4.3.2 + ggplot2 4.0.3（作图基础）
+
+【二】新建命令行环境 popgen_env（conda 自动装，00_install.sh 已含）
+--------------------------------------------------------------------------------
+软件名          用途(对应步骤)                        备注
+pixy            12 无偏 π/dXY/FST（含不变位点）       conda，需conda-forge/bioconda
+bioconda        渠道
+iqtree2         11 最大似然系统树                     conda: iqtree2
+plink / plink2  11/12 数据转换、FIS、杂合             conda
+vcftools        12/16 Tajima's D、窗口统计、FST       conda（与gatk4_env一致）
+bcftools/samtools/tabix 10/12/16 索引、过滤、窗口      conda
+selscan         16 iHS / XP-EHH / nSL 单倍型扫描      conda
+beagle          16 单倍型phasing（iHS前置）           conda: beagle
+angsd           16/17 低深度基因型似然（10×稳健补充）  conda
+snpsift / snpeff 16 变异功能注释                      conda（用Figshare原生GFF，16步自动建库）
+eggnog-mapper   16(可选) 候选蛋白功能注释→GO/KEGG      conda: -c bioconda eggnog-mapper
+                 （生成 inputs/gene2go.txt 供 clusterProfiler 富集）
+raxml-ng        （可选，与iqtree互验）                conda
+
+【三】r_env 中需要安装的 R 包（00_install.sh 已含，CRAN/Bioconductor）
+--------------------------------------------------------------------------------
+# 通用数据处理（CRAN）
+data.table, dplyr, tidyr, readr, stringr, purrr, RColorBrewer, viridis,
+cowplot, patchwork, ggrepel, scales, optparse, reshape2
+
+# 11 系统树
+ape, phangorn, ggtree(Bioconductor), treeio(Bioconductor)
+
+# 12 多样性
+hierfstat, poppr, adegenet, pegas, dartR（可选）
+
+# 13 环境与地图
+sf, raster, terra, stars, ggspatial, rnaturalearth, rnaturalearthdata,
+geosphere, maps, maptools, sp, classInt, R.utils, geodata（WorldClim下载）
+
+# 14 景观基因组
+vegan, adespatial, MMRR（GitHub devtools::install_github，无CRAN）,
+ecodist, SoDA
+
+# 15 GEA 环境关联
+lfmm（含LFMM2，CRAN）, lea（可选）, qvalue(Bioconductor),
+candisc, psych
+
+# 16 选择清除（R端）
+OutFLANK（GitHub devtools::install_github）, qvalue
+# 16 富集（Bioconductor）
+clusterProfiler（赤眼鳟无 org.*.db，富集用 eggNOG/斑马鱼同源映射的 gene2go.txt）,
+enrichplot, pathview
+
+# 通用
+BiocManager, devtools, remotes
+
+【四】必须源码编译 / 官网下载（00_install.sh 已写自动流程，附手工链接）
+--------------------------------------------------------------------------------
+软件          步骤   安装方式/链接                                       许可
+BayPass 2.4   15    http://www1.montpellier.inrae.fr/CBGP/software/baypass/
+                     解压后 make（需gfortran）；00_install.sh 自动 wget+make
+PSMC          17    git clone https://github.com/lh3/psmc ; make
+                     （需zlib、gcc；建议20×以上个体，本研究用最高深度代表）
+fastsimcoal2  17    http://cmpg.unibe.ch/software/fastsimcoal2/
+                     下载Linux二进制 fsc27，解压chmod +x（无需编译）
+easySFS       17    git clone https://github.com/isaacovercast/easySFS
+XP-CLR 1.1.2  16    https://github.com/harding-lab/XPCLR（或经典版）
+                     需编译/或conda: xpcclr（R封装）；00_install.sh优先xpcclr
+BayeScan 2.1  16    http://www.cmpg.unibe.ch/software/bayescan/
+                     Java程序，下载jar即可（备选OutFLANK，可只保留OutFLANK）
+NeEstimator   12    https://www.molecularfisherieslaboratory.com.au/neestimator-software/
+                     Java GUI/CLI（可选；当代Ne，也可用LDNe R实现替代）
+SnpEff 数据库 16    16步 run_annotate.sh 用 Figshare 原生 Scur.gff 自动建库
+                     （染色体统一1-24；脚本自动生成 ref_1-24.fa 并做长度校验）
+
+【五】需要下载的数据资源（非软件，13/16/11 用）
+--------------------------------------------------------------------------------
+WorldClim v2.1 : https://www.worldclim.org/data/worldclim21.html
+                 下载 Bio1–Bio19，2.5弧分（~5km）GeoTIFF（13步，约可整体下wc2.1）
+中国省界/水系  : naturalearth（R rnaturalearth自动下）或国家地理信息中心
+                 1:1,000,000 基础地理数据（黄河/长江/淮河/珠江水系线）
+外类群基因组  : 11 系统树外类群用草鱼(Ctenopharyngodon idella)
+                 NCBI 下载草鱼基因组（或仅取同源SNP，可用已有VCF无外类群则无根树）
+赤眼鳟注释GFF : 【已就位】Figshare 发表配套原生注释 Scur.gff（EVM 预测，原始28329 gene）；
+                 已过滤 Chr25–40、ChrN→数字1-24，24染色体上 19362 gene；
+                 转换后文件 Scur_renamed_1-24.gff 复制到
+                 16.选择清除与候选基因/inputs/Scur.gff（config: GFF_FILE）。
+                 注意：NCBI GCA_046118805.1 本身不含 genomic.gff（protein基因=0），
+                 不要再去 NCBI 找 GFF；本项目已不使用 miniprot 同源投射。
+GO/KEGG 映射  : 16(可选) 赤眼鳟无 OrgDb；用 eggNOG-mapper 注释蛋白，或把候选蛋白
+                 BLAST 到斑马鱼(Danio rerio)/鲤科近缘种，生成
+                 inputs/gene2go.txt（gene<TAB>term<TAB>name）后再跑 enrich.R。
+
+【六】地图工具（你已具备 bigemap-map / Bigemap Pro）
+--------------------------------------------------------------------------------
+- bigemap-map：输入 13 步生成的样点表（经度/纬度/流域/样本数），输出
+  KML / GeoJSON / SHP，并在 Bigemap Pro 出底图。
+- 13 步脚本同时生成：①样点 GeoJSON/SHP（供Bigemap）；②R sf 出版级采样图（PDF）。
+- 若 Bigemap 无法在集群跑，可在本地Windows：把样点CSV导入Bigemap Pro出图。
+
+【七】Origin 出版图（你已具备适配插件）
+--------------------------------------------------------------------------------
+- 每个作图步骤（12/14/15/16/17/18）的 tables/ 目录都会生成
+  “*_origin_longtable.txt”（Tidy 长表：分组列 + 变量列 + 数值列，制表符分隔）。
+- 直接拖入 Origin，用其插件/模板画柱状/箱线/散点/曼哈顿图，导出矢量PDF/EPS。
+
+【八】一键安装与核对
+--------------------------------------------------------------------------------
+cd /home/USER/chiyanzunchuli/genomic/00.环境部署
+bash 00_install.sh all      # 自动安装conda环境+R包+源码软件
+bash 00_install.sh check    # 仅核对（不安装），生成 install_check.txt
+# 注意：WorldClim/GFF/外类群属数据下载，见各步骤脚本，不建议在install里强制。
+================================================================================

@@ -1,0 +1,35 @@
+component	version	environment_or_note
+GATK	4.6.2	gatk4_env
+bcftools	1.24	gatk4_env; popgen_env
+samtools	1.24	gatk4_env; popgen_env
+VCFtools	0.1.17	gatk4_env; popgen_env
+PLINK	1.90	popgen_env
+plink2	2.0.0a.6.9	ldprune_env; admixture_env
+plink2	2.0.0a.7.8	popgen_env
+ADMIXTURE	1.3.0	admixture_env
+pixy	2.2.4	popgen_env
+ANGSD	0.940	popgen_env
+BEAGLE	5.5_27Feb25.75f	popgen_env
+selscan	1.1.0b	popgen_env
+snpEff	5.4.0c	popgen_env
+SnpSift	5.4.0c	popgen_env
+Python	3.10.21	gatk4_env
+Python	3.11.17	popgen_env
+Python	3.11.18	moments_env; feems_env3
+numpy	2.2.6	gatk4_env
+numpy	2.4.6	popgen_env; moments_env
+numpy	1.26.4	feems_env3
+pandas	3.1.0	popgen_env; moments_env
+pandas	2.3.3	feems_env3
+scipy	1.17.1	popgen_env; feems_env3
+scipy	1.16.3	moments_env
+moments	2.0	popgen_env
+moments	1.6.1	moments_env
+TreeMix	1.13	treemix_env
+FEEMS	0.11.13	feems_env3
+R	4.3.2	r_env
+BayPass	2.4	custom/source install (see software_manifest_zh.txt)
+PSMC	not recorded	git clone https://github.com/lh3/psmc
+fastsimcoal2	fsc27	Linux binary from CMPG (see software_manifest_zh.txt)
+IQ-TREE	2.x	2.2.2.6 and 2.3.6 installed (see software_manifest_zh.txt)
+BPP	see software_manifest_zh.txt	used for A01 species-delimitation runs
